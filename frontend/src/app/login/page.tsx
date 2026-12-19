@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { apiRequest, ApiError } from "@/lib/api";
 import { setToken } from "@/lib/auth";
+import BrandLogo from "@/components/BrandLogo";
 
 type LoginResponse = {
   token: string;
@@ -42,8 +43,9 @@ export default function LoginPage() {
 
   return (
     <main className="mx-auto max-w-md px-5 py-12">
-      <Link className="text-sm underline" href="/">Back to home</Link>
-      <h1 className="mt-6 text-2xl font-semibold">Login</h1>
+      <BrandLogo />
+      <Link className="mt-8 inline-block text-sm text-slate-600 underline" href="/">Back to home</Link>
+      <h1 className="mt-5 text-2xl font-semibold text-slate-950">Login</h1>
       <form className="mt-6 space-y-4" onSubmit={handleSubmit}>
         {error && (
           <p role="alert" className="rounded bg-red-50 p-3 text-sm text-red-700">
@@ -53,7 +55,7 @@ export default function LoginPage() {
         <label className="block text-sm font-medium">
           Email
           <input
-            className="mt-1 w-full rounded border px-3 py-2"
+            className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2"
             type="email"
             required
             value={email}
@@ -63,7 +65,7 @@ export default function LoginPage() {
         <label className="block text-sm font-medium">
           Password
           <input
-            className="mt-1 w-full rounded border px-3 py-2"
+            className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2"
             type="password"
             required
             value={password}
@@ -71,7 +73,7 @@ export default function LoginPage() {
           />
         </label>
         <button
-          className="w-full rounded bg-zinc-900 px-4 py-2 text-white disabled:opacity-60"
+          className="w-full rounded-lg bg-indigo-600 px-4 py-2 font-medium text-white shadow-sm disabled:opacity-60"
           disabled={loading}
         >
           {loading ? "Logging in..." : "Login"}

@@ -5,6 +5,7 @@ import { apiRequest, ApiError } from "@/lib/api";
 import { clearToken } from "@/lib/auth";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState } from "react";
+import BrandLogo from "@/components/BrandLogo";
 
 type Book = {
   _id: string;
@@ -21,11 +22,18 @@ type DashboardSummary = {
   completed: number;
 };
 
+type Profile = {
+  id: string;
+  name: string;
+  email: string;
+};
+
 const statuses = ["Want to Read", "Reading", "Completed"] as const;
 
 function DashboardContent() {
   const router = useRouter();
   const [summary, setSummary] = useState<DashboardSummary | null>(null);
+  const [profile, setProfile] = useState<Profile | null>(null);
   const [books, setBooks] = useState<Book[]>([]);
   const [statusFilter, setStatusFilter] = useState("");
   const [search, setSearch] = useState("");
@@ -45,12 +53,14 @@ function DashboardContent() {
       if (search.trim()) params.set("search", search.trim());
 
       const query = params.toString();
-      const [summaryData, allBooks, filteredBooks] = await Promise.all([
+      const [summaryData, allBooks, filteredBooks, profileData] = await Promise.all([
         apiRequest<DashboardSummary>("/api/books/dashboard"),
         apiRequest<Book[]>("/api/books"),
         apiRequest<Book[]>(`/api/books${query ? `?${query}` : ""}`),
+        apiRequest<Profile>("/api/auth/me"),
       ]);
       setSummary(summaryData);
+      setProfile(profileData);
       setBooks(filteredBooks);
       setAvailableTags(
         [...new Set(allBooks.flatMap((book) => book.tags))]
@@ -131,20 +141,34 @@ function DashboardContent() {
   ];
 
   return (
-    <main className="min-h-screen lg:grid lg:grid-cols-[240px_1fr]">
-      <aside className="border-b bg-white p-5 lg:border-r lg:border-b-0">
-        <p className="font-semibold">Book Manager</p>
+    <main className="min-h-screen bg-slate-100 lg:grid lg:grid-cols-[248px_1fr]">
+      <aside className="border-b border-slate-200 bg-white p-5 lg:border-r lg:border-b-0">
+        <BrandLogo />
         <nav className="mt-6 flex gap-4 text-sm lg:flex-col">
-          <a className="font-medium" href="/dashboard">Dashboard</a>
-          <a href="/books/new">Add book</a>
-          <button className="text-left text-red-700" onClick={logout}>Logout</button>
+          <a className="rounded-lg bg-indigo-50 px-3 py-2 font-medium text-indigo-700" href="/dashboard">Dashboard</a>
+          <a className="rounded-lg px-3 py-2 text-slate-600 hover:bg-slate-50" href="/books/new">Add book</a>
+          <button className="rounded-lg px-3 py-2 text-left text-red-600 hover:bg-red-50" onClick={logout}>Logout</button>
         </nav>
       </aside>
 
       <section className="p-5 md:p-8">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h1 className="text-2xl font-semibold">My dashboard</h1>
-          <a className="rounded bg-zinc-900 px-4 py-2 text-sm text-white" href="/books/new">
+          <div>
+            <p className="text-sm text-slate-500">Welcome back</p>
+            <h1 className="text-2xl font-semibold text-slate-950">My dashboard</h1>
+          </div>
+          {profile && (
+            <div className="flex items-center gap-3 rounded-xl border border-slate-200 bg-white px-3 py-2 shadow-sm">
+              <div className="grid h-9 w-9 place-items-center rounded-full bg-indigo-600 text-sm font-semibold text-white">
+                {profile.name.trim().charAt(0).toUpperCase()}
+              </div>
+              <div className="min-w-0">
+                <p className="max-w-40 truncate text-sm font-semibold text-slate-900">{profile.name}</p>
+                <p className="max-w-40 truncate text-xs text-slate-500">{profile.email}</p>
+              </div>
+            </div>
+          )}
+          <a className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white shadow-sm" href="/books/new">
             Add book
           </a>
         </div>
@@ -157,9 +181,9 @@ function DashboardContent() {
 
         <div className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
           {cards.map(([label, value]) => (
-            <div className="rounded-lg border bg-white p-4" key={String(label)}>
-              <p className="text-sm text-zinc-500">{label}</p>
-              <p className="mt-2 text-2xl font-semibold">{value}</p>
+            <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm" key={String(label)}>
+              <p className="text-sm text-slate-500">{label}</p>
+              <p className="mt-2 text-2xl font-semibold text-slate-950">{value}</p>
             </div>
           ))}
         </div>
